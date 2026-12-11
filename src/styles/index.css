@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Marcellus', Georgia, serif;
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --color-noche: #0f1a17;
+  --color-pino: #17251f;
+  --color-musgo: #2c4036;
+  --color-hueso: #efeee6;
+  --color-niebla: #a9b8ae;
+  --color-laton: #d3a457;
+  --color-laton-claro: #e8c585;
+  --color-cuero: #e58a76;
+}
+
+body {
+  @apply min-h-screen bg-noche font-sans text-hueso antialiased;
+  color-scheme: dark;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-laton-claro;
+}

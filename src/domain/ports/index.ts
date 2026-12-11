@@ -1,0 +1,59 @@
+// Contratos que la interfaz necesita. La UI depende de esto, nunca de mock o HTTP (DIP).
+// Están separados para que cada pantalla reciba solo lo que usa (ISP).
+import type {
+  Barberia,
+  Barbero,
+  Cita,
+  ConfigPago,
+  NuevaCita,
+  RegistroBarberia,
+  RegistroCliente,
+  Servicio,
+  Sesion,
+  Turno,
+} from '../models'
+
+export interface CatalogoRepository {
+  listarBarberias(): Promise<Barberia[]>
+  obtenerBarberia(slug: string): Promise<Barberia | null>
+  listarServicios(slug: string): Promise<Servicio[]>
+  listarBarberos(slug: string): Promise<Barbero[]>
+  obtenerConfigPago(slug: string): Promise<ConfigPago>
+}
+
+export interface DisponibilidadRepository {
+  listarTurnos(slug: string, fecha: string, servicioId: string, barberoId: string | null): Promise<Turno[]>
+}
+
+export interface CitaRepository {
+  crear(cita: NuevaCita): Promise<Cita>
+  listarMias(): Promise<Cita[]> // del cliente con sesión
+  buscarPorCodigo(codigo: string): Promise<Cita | null>
+  anular(codigo: string): Promise<void>
+  reportarPago(codigo: string, operacion: string): Promise<void>
+}
+
+export interface AgendaRepository {
+  listarPorFecha(fecha: string): Promise<Cita[]>
+  listarPorValidar(): Promise<Cita[]>
+  confirmarPago(codigo: string): Promise<void>
+  rechazarPago(codigo: string): Promise<void>
+}
+
+export interface AuthRepository {
+  iniciarSesion(usuario: string, clave: string): Promise<Sesion>
+  registrarCliente(datos: RegistroCliente): Promise<Sesion>
+  registrarBarberia(datos: RegistroBarberia): Promise<Sesion>
+}
+
+export interface SesionStore {
+  obtener(): Sesion | null
+  guardar(sesion: Sesion): void
+  borrar(): void
+}
+
+/** Códigos de las citas hechas desde este dispositivo (el cliente no tiene cuenta). */
+export interface MisCodigosStore {
+  listar(): string[]
+  agregar(codigo: string): void
+}
