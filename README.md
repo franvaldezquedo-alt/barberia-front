@@ -34,7 +34,8 @@ Las respuestas se esperan como `{ "data": ..., "message": "..." }` (ver `infrast
 
 | Método | Ruta | Devuelve |
 |---|---|---|
-| POST | /auth/login, /auth/registro-cliente, /auth/registro-barberia | Sesion |
+| POST | /auth/login, /auth/registro-cliente (siempre crea rol CLIENTE) | Sesion |
+| GET, POST | /admin/barberias (rol SUPERADMIN; cuerpo: RegistroBarberia) | BarberiaAdmin[], BarberiaAdmin |
 | GET | /barberias, /barberias/{slug} | Barberia |
 | GET | /barberias/{slug}/servicios, /barberos, /config-pago | catálogo |
 | GET | /barberias/{slug}/disponibilidad?fecha&servicioId&barberoId | Turno[] |
@@ -67,8 +68,16 @@ Marca las vencidas como EXPIRADA antes de crear una cita nueva, para que la rest
 
 ## Acceso del personal
 
-El panel (`/panel`, `/agenda`, `/pagos`, `/clientes`, `/mi-barberia`) requiere sesión de personal. Demo: `admin` / `demo1234`. En mock, las cuentas viven en el navegador y no son seguras.
+El panel (`/panel`, `/agenda`, `/pagos`, `/clientes`, `/mi-barberia`) requiere sesión de personal. Demo: `barberia` / `barberia1234`. En mock, las cuentas viven en el navegador y no son seguras.
 El front solo oculta la pantalla: la API debe exigir rol en todos los endpoints `/agenda/**` y `/gestion/**`.
+
+## Roles y registro
+
+- **Cliente**: reservar no exige cuenta. La cuenta es opcional (`/crear-cuenta`) y sirve para ver el historial
+  desde cualquier equipo; al crearla, las citas hechas antes con ese celular pasan a su cuenta.
+- **Barbería** (ADMIN y BARBERO): no puede registrarse sola. Su cuenta la crea el administrador de la plataforma.
+- **SUPERADMIN**: único que ve `/admin` y registra barberías. Demo: `admin` / `admin1234`
+  (no se muestra en pantalla). La API debe exigir este rol en `/admin/**` y no permitir crearlo desde ningún registro público.
 
 ## Pendiente
 

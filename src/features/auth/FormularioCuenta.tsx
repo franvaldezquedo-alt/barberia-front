@@ -10,10 +10,11 @@ interface Props {
   enviando: boolean
   onSubmit: () => void
   children: ReactNode
+  intro?: ReactNode
   pie?: ReactNode
 }
 
-export function FormularioCuenta({ titulo, accion, error, enviando, onSubmit, children, pie }: Props) {
+export function FormularioCuenta({ titulo, accion, error, enviando, onSubmit, children, intro, pie }: Props) {
   function enviar(e: FormEvent) {
     e.preventDefault()
     onSubmit()
@@ -21,7 +22,8 @@ export function FormularioCuenta({ titulo, accion, error, enviando, onSubmit, ch
 
   return (
     <div className="mx-auto max-w-md tarjeta p-6 sm:p-8">
-      <h1 className="mb-6 text-2xl font-extrabold tracking-tight">{titulo}</h1>
+      <h1 className="mb-4 text-2xl font-extrabold tracking-tight">{titulo}</h1>
+      {intro && <div className="mb-6">{intro}</div>}
       <form onSubmit={enviar} noValidate className="space-y-4">
         {children}
         <MensajeError>{error}</MensajeError>

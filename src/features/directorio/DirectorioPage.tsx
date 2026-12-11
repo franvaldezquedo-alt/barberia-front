@@ -37,9 +37,6 @@ export function DirectorioPage() {
           ))}
         </ul>
       )}
-      <p className="mt-8 text-center text-suave">
-        ¿Tienes una barbería? <Link to="/registrar-barberia" className="enlace">Regístrala aquí</Link>
-      </p>
     </div>
   )
 }

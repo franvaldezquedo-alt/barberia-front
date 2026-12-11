@@ -1,18 +1,23 @@
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { env } from '@/config/env'
 import { TextField } from '@/shared/ui/TextField'
-import { esPersonal, useAuth } from './AuthContext'
+import { inicioDe, rutaSegura, useAuth } from './AuthContext'
 import { FormularioCuenta } from './FormularioCuenta'
 import { useEnvio } from './useEnvio'
 
 export function LoginPage() {
   const { sesion, iniciar } = useAuth()
+  const [params] = useSearchParams()
   const [usuario, setUsuario] = useState('')
   const [clave, setClave] = useState('')
   const { error, enviando, enviar } = useEnvio()
+  const volver = rutaSegura(params.get('volver'))
 
-  if (sesion) return <Navigate to={esPersonal(sesion) ? '/panel' : '/mis-citas'} replace />
+  if (sesion) {
+    const destino = sesion.rol === 'CLIENTE' ? (volver ?? '/mis-citas') : inicioDe(sesion)
+    return <Navigate to={destino} replace />
+  }
 
   return (
     <FormularioCuenta
@@ -23,9 +28,16 @@ export function LoginPage() {
       onSubmit={() => enviar(() => iniciar(usuario, clave))}
       pie={
         <>
-          <p>¿Eres cliente? <Link to="/crear-cuenta" className="enlace">Crea tu cuenta</Link></p>
-          <p>¿Tienes una barbería? <Link to="/registrar-barberia" className="enlace">Regístrala</Link></p>
-          {env.dataSource === 'mock' && <p className="text-xs">Barbería de demo: admin / demo1234</p>}
+          <p>
+            ¿Aún no tienes cuenta?{' '}
+            <Link to={volver ? `/crear-cuenta?volver=${encodeURIComponent(volver)}` : '/crear-cuenta'} className="enlace">
+              Créala gratis
+            </Link>
+          </p>
+          <p>
+            ¿Solo quieres reservar? <Link to="/" className="enlace">Hazlo sin cuenta</Link>
+          </p>
+          {env.dataSource === 'mock' && <p className="text-xs">Barbería de demo: barberia / barberia1234</p>}
         </>
       }
     >

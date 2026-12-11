@@ -2,6 +2,7 @@
 // Están separados para que cada pantalla reciba solo lo que usa (ISP).
 import type {
   Barberia,
+  BarberiaAdmin,
   Barbero,
   Cita,
   ConfigPago,
@@ -57,7 +58,12 @@ export interface GestionRepository {
 export interface AuthRepository {
   iniciarSesion(usuario: string, clave: string): Promise<Sesion>
   registrarCliente(datos: RegistroCliente): Promise<Sesion>
-  registrarBarberia(datos: RegistroBarberia): Promise<Sesion>
+}
+
+/** Alta de barberías. Solo para el rol SUPERADMIN: no abre sesión, crea la cuenta del dueño. */
+export interface PlataformaRepository {
+  listarBarberias(): Promise<BarberiaAdmin[]>
+  registrarBarberia(datos: RegistroBarberia): Promise<BarberiaAdmin>
 }
 
 export interface SesionStore {

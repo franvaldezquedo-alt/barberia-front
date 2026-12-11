@@ -2,9 +2,11 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '@/features/auth/AuthContext'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RutaPersonal } from '@/features/auth/RutaPersonal'
-import { RegistroBarberiaPage } from '@/features/auth/RegistroBarberiaPage'
 import { RegistroClientePage } from '@/features/auth/RegistroClientePage'
 import { RutaCliente } from '@/features/auth/RutaCliente'
+import { RutaSuperAdmin } from '@/features/auth/RutaSuperAdmin'
+import { AdminBarberiasPage } from '@/features/admin/AdminBarberiasPage'
+import { NuevaBarberiaPage } from '@/features/admin/NuevaBarberiaPage'
 import { DirectorioPage } from '@/features/directorio/DirectorioPage'
 import { AgendaPage } from '@/features/agenda/AgendaPage'
 import { MisCitasPage } from '@/features/mis-citas/MisCitasPage'
@@ -29,7 +31,10 @@ export function App() {
               <Route path="mis-citas" element={<MisCitasPage />} />
             </Route>
             <Route path="crear-cuenta" element={<RegistroClientePage />} />
-            <Route path="registrar-barberia" element={<RegistroBarberiaPage />} />
+            <Route element={<RutaSuperAdmin />}>
+              <Route path="admin" element={<AdminBarberiasPage />} />
+              <Route path="admin/nueva-barberia" element={<NuevaBarberiaPage />} />
+            </Route>
             <Route path="pago/:codigo" element={<PagoPage />} />
             <Route path="ingresar" element={<LoginPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />

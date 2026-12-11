@@ -19,7 +19,7 @@ export interface Usuario {
   usuario: string // celular en el caso de clientes
   claveOfuscada: string
   nombre: string
-  rol: 'ADMIN' | 'CLIENTE'
+  rol: 'SUPERADMIN' | 'ADMIN' | 'CLIENTE'
   barberiaSlug?: string
 }
 
@@ -37,12 +37,22 @@ export const ofuscar = (texto: string) =>
   [...texto].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(16)
 
 const DEMO_ADMIN: Usuario = {
-  usuario: 'admin',
-  claveOfuscada: ofuscar('demo1234'),
-  nombre: 'Administrador',
+  usuario: 'barberia',
+  claveOfuscada: ofuscar('barberia1234'),
+  nombre: 'Ottmar',
   rol: 'ADMIN',
   barberiaSlug: DEMO.slug,
 }
+
+/** Dueño de la plataforma: el único que registra barberías. */
+const DEMO_SUPERADMIN: Usuario = {
+  usuario: 'admin',
+  claveOfuscada: ofuscar('admin1234'),
+  nombre: 'Administrador',
+  rol: 'SUPERADMIN',
+}
+
+const FIJOS = [DEMO_SUPERADMIN, DEMO_ADMIN]
 
 /** Una vez al día regenera las citas de ejemplo, para que la demo siempre tenga historial reciente. */
 function renovarEjemplos() {
@@ -83,9 +93,9 @@ export const baseDatos = {
   agregarBarberia(b: BarberiaRegistrada) {
     jsonStorage.escribir('demo.barberias', [...this.barberias().slice(1), b])
   },
-  usuarios: () => [DEMO_ADMIN, ...jsonStorage.leer<Usuario[]>('demo.usuarios', [])],
+  usuarios: () => [...FIJOS, ...jsonStorage.leer<Usuario[]>('demo.usuarios', [])],
   agregarUsuario(u: Usuario) {
-    jsonStorage.escribir('demo.usuarios', [...this.usuarios().slice(1), u])
+    jsonStorage.escribir('demo.usuarios', [...jsonStorage.leer<Usuario[]>('demo.usuarios', []), u])
   },
   citas(): CitaGuardada[] {
     renovarEjemplos()

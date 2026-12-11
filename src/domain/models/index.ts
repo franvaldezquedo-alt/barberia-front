@@ -9,6 +9,13 @@ export interface RegistroCliente {
   clave: string
 }
 
+/** Barbería vista por el administrador de la plataforma. */
+export interface BarberiaAdmin extends Barberia {
+  dueno: string
+  celular: string
+  usuario: string // con el que ingresa el dueño
+}
+
 export interface RegistroBarberia {
   nombreBarberia: string
   nombreDueno: string
@@ -82,9 +89,15 @@ export interface ConfigPago {
   minutosParaPagar: number
 }
 
+/**
+ * SUPERADMIN: administra la plataforma y es el único que da de alta barberías.
+ * ADMIN: dueño de una barbería. BARBERO: personal. CLIENTE: cuenta opcional para ver su historial.
+ */
+export type Rol = 'SUPERADMIN' | 'ADMIN' | 'BARBERO' | 'CLIENTE'
+
 export interface Sesion {
   nombre: string
-  rol: 'ADMIN' | 'BARBERO' | 'CLIENTE'
+  rol: Rol
   token: string
   barberiaSlug?: string // personal
   celular?: string // cliente

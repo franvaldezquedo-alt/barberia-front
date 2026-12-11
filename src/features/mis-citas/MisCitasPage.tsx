@@ -24,9 +24,13 @@ export function MisCitasPage() {
     <div className="mx-auto max-w-2xl">
       <Titulo accion={<Link to="/" className={claseBoton({ size: 'sm' })}>Reservar una cita</Link>}>Mis citas</Titulo>
       {!sesion && (
-        <p className="mb-4 text-sm text-suave">
-          Ves las citas hechas en este equipo. <Link to="/crear-cuenta" className="enlace">Crea una cuenta</Link> para guardar las próximas.
-        </p>
+        <div className="mb-5 rounded-2xl border border-borde bg-tarjeta p-4 text-sm">
+          <p className="text-suave">
+            Ves solo las citas hechas en este equipo. Si quieres tu historial completo desde cualquier celular,{' '}
+            <Link to="/crear-cuenta?volver=/mis-citas" className="enlace">crea una cuenta gratis</Link> (es opcional) o{' '}
+            <Link to="/ingresar?volver=/mis-citas" className="enlace">ingresa</Link>.
+          </p>
+        </div>
       )}
       {loading ? (
         <Cargando />

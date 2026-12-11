@@ -1,13 +1,18 @@
-import { CalendarCheck, CalendarPlus, UserRound } from 'lucide-react'
+import { CalendarCheck, CalendarPlus, CirclePlus, Store, UserRound } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { esPersonal, useAuth } from '@/features/auth/AuthContext'
+import { esPersonal, esSuperAdmin, inicioDe, useAuth } from '@/features/auth/AuthContext'
 import { cn } from '@/shared/lib/cn'
 import { Logo } from './Logo'
 import { NavInferior, type EnlaceNav } from './NavInferior'
 
 export function Header() {
   const { sesion, cerrar } = useAuth()
-  const enlaces: EnlaceNav[] = esPersonal(sesion)
+  const enlaces: EnlaceNav[] = esSuperAdmin(sesion)
+    ? [
+        { to: '/admin', label: 'Barberías', icono: Store },
+        { to: '/admin/nueva-barberia', label: 'Añadir barbería', icono: CirclePlus },
+      ]
+    : esPersonal(sesion)
     ? [{ to: '/panel', label: 'Volver al panel', icono: CalendarCheck }]
     : [
         { to: '/', label: 'Reservar', icono: CalendarPlus },
@@ -20,7 +25,7 @@ export function Header() {
       <header className="border-b border-borde bg-tarjeta">
         <div className="poste h-1.5" aria-hidden />
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-3">
-          <Logo to="/" />
+          <Logo to={inicioDe(sesion)} />
           <div className="flex items-center gap-1">
             <nav aria-label="Menú principal" className="hidden gap-1 md:flex">
               {enlaces.map((e) => (

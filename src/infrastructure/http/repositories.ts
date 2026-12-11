@@ -1,5 +1,6 @@
 import type {
   Barberia,
+  BarberiaAdmin,
   Barbero,
   Cita,
   ConfigPago,
@@ -18,6 +19,7 @@ import type {
   CitaRepository,
   DisponibilidadRepository,
   GestionRepository,
+  PlataformaRepository,
 } from '@/domain/ports'
 import { ApiError, type HttpClient } from './HttpClient'
 
@@ -134,7 +136,14 @@ export class HttpAuthRepository implements AuthRepository {
   registrarCliente(datos: RegistroCliente) {
     return this.http.post<Sesion>('/auth/registro-cliente', datos)
   }
+}
+
+export class HttpPlataformaRepository implements PlataformaRepository {
+  constructor(private readonly http: HttpClient) {}
+  listarBarberias() {
+    return this.http.get<BarberiaAdmin[]>('/admin/barberias')
+  }
   registrarBarberia(datos: RegistroBarberia) {
-    return this.http.post<Sesion>('/auth/registro-barberia', datos)
+    return this.http.post<BarberiaAdmin>('/admin/barberias', datos)
   }
 }

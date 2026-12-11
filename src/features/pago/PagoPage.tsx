@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useServices } from '@/app/ServicesContext'
+import { useAuth } from '@/features/auth/AuthContext'
 import { fechaLarga } from '@/shared/lib/format'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { Button, claseBoton } from '@/shared/ui/Button'
@@ -20,6 +21,7 @@ const MENSAJES = {
 export function PagoPage() {
   const { codigo = '' } = useParams()
   const { citas, catalogo } = useServices()
+  const { sesion } = useAuth()
   const cargar = useCallback(
     async () => {
       const cita = await citas.buscarPorCodigo(codigo)
@@ -60,6 +62,17 @@ export function PagoPage() {
             <Link to="/mis-citas" className={claseBoton()}>Ver mis citas</Link>
             {cita.estado === 'EN_REVISION' && <Button variant="ghost" onClick={reload}>Actualizar estado</Button>}
           </div>
+          {!sesion && (
+            <p className="mt-6 text-sm text-suave">
+              ¿Quieres guardar tu historial de citas?{' '}
+              <Link
+                to={`/crear-cuenta?${new URLSearchParams({ nombre: cita.cliente, celular: cita.celular, volver: '/mis-citas' })}`}
+                className="enlace"
+              >
+                Crea tu cuenta (opcional)
+              </Link>
+            </p>
+          )}
         </div>
       )}
     </div>
