@@ -21,7 +21,7 @@ export type CitaGuardada = Cita & { cuenta?: string }
 
 const DEMO: BarberiaRegistrada = {
   slug: 'la-esquina',
-  nombre: 'Barbería La Esquina',
+  nombre: 'Barbería Ottmar',
   barberos: BARBEROS,
   pago: CONFIG_PAGO,
 }
