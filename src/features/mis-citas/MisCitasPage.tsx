@@ -1,52 +1,80 @@
 import { Link } from 'react-router-dom'
+import type { Cita } from '@/domain/models'
 import { useAuth } from '@/features/auth/AuthContext'
-import { fechaLarga } from '@/shared/lib/format'
+import { aIso, fechaLarga } from '@/shared/lib/format'
+import { BotonConfirmar } from '@/shared/ui/BotonConfirmar'
+import { claseBoton } from '@/shared/ui/Button'
 import { CitaItem } from '@/shared/ui/CitaItem'
 import { Cargando, ErrorCarga, Vacio } from '@/shared/ui/Estados'
-import { BotonConfirmar } from '@/shared/ui/BotonConfirmar'
+import { Titulo } from '@/shared/ui/Titulo'
 import { useMisCitas } from './useMisCitas'
+
+const VIGENTES = ['PENDIENTE_PAGO', 'EN_REVISION', 'CONFIRMADA']
+const dia = (c: Cita) => fechaLarga(c.fecha).replace(/^./, (l) => l.toUpperCase())
 
 export function MisCitasPage() {
   const { data, loading, error, reload, anular } = useMisCitas()
   const { sesion } = useAuth()
+  const hoy = aIso(new Date())
+  const esProxima = (c: Cita) => VIGENTES.includes(c.estado) && c.fecha >= hoy
+  const proximas = data?.filter(esProxima) ?? []
+  const anteriores = data?.filter((c) => !esProxima(c)).reverse() ?? []
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 font-display text-4xl">Mis citas</h1>
+      <Titulo accion={<Link to="/" className={claseBoton({ size: 'sm' })}>Reservar una cita</Link>}>Mis citas</Titulo>
       {!sesion && (
-        <p className="mb-4 text-sm text-niebla">
-          Ves las citas hechas en este equipo. <Link to="/crear-cuenta" className="font-bold text-laton-claro underline">Crea una cuenta</Link> para guardar las próximas.
+        <p className="mb-4 text-sm text-suave">
+          Ves las citas hechas en este equipo. <Link to="/crear-cuenta" className="enlace">Crea una cuenta</Link> para guardar las próximas.
         </p>
       )}
       {loading ? (
         <Cargando />
       ) : error ? (
         <ErrorCarga mensaje={error} onRetry={reload} />
-      ) : !data?.length ? (
-        <Vacio>
-          Aún no tienes citas. <Link to="/" className="font-bold text-laton-claro underline">Reserva la primera</Link>.
-        </Vacio>
       ) : (
-        <ul className="space-y-3">
-          {data.map((c) => (
-            <CitaItem
-              key={c.codigo}
-              cita={c}
-              titulo={`${c.barberia.nombre} · ${c.servicio.nombre} con ${c.barbero.nombre}`}
-              detalle={`${fechaLarga(c.fecha)} · ${c.codigo}`}
-              accion={
-                <>
-                  {c.estado === 'PENDIENTE_PAGO' && (
-                    <Link to={`/pago/${c.codigo}`} className="rounded-full bg-laton px-6 py-3 text-sm font-bold text-noche">
-                      Pagar adelanto
-                    </Link>
-                  )}
-                  <BotonConfirmar texto="Anular" confirmacion="Sí, anular" onConfirm={() => anular(c.codigo)} />
-                </>
-              }
-            />
-          ))}
-        </ul>
+        <>
+          {proximas.length ? (
+            <ul className="space-y-3">
+              {proximas.map((c) => (
+                <CitaItem
+                  key={c.codigo}
+                  cita={c}
+                  titulo={dia(c)}
+                  detalle={`${c.servicio.nombre} con ${c.barbero.nombre} · ${c.barberia.nombre} · código ${c.codigo}`}
+                  accion={
+                    <>
+                      <BotonConfirmar variant="peligro" texto="Anular cita" confirmacion="Sí, anular" onConfirm={() => anular(c.codigo)} />
+                      {c.estado === 'PENDIENTE_PAGO' && (
+                        <Link to={`/pago/${c.codigo}`} className={claseBoton({ size: 'sm' })}>
+                          Pagar adelanto
+                        </Link>
+                      )}
+                    </>
+                  }
+                />
+              ))}
+            </ul>
+          ) : (
+            <Vacio>No tienes citas próximas.</Vacio>
+          )}
+          {anteriores.length > 0 && (
+            <section className="mt-10">
+              <h2 className="mb-3 text-lg font-extrabold">Anteriores</h2>
+              <ul className="space-y-3">
+                {anteriores.map((c) => (
+                  <CitaItem
+                    key={c.codigo}
+                    cita={c}
+                    titulo={dia(c)}
+                    detalle={`${c.servicio.nombre} con ${c.barbero.nombre} · ${c.barberia.nombre}`}
+                    accion={<Link to={`/b/${c.barberia.slug}`} className={claseBoton({ variant: 'ghost', size: 'sm' })}>Reservar de nuevo</Link>}
+                  />
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
       )}
     </div>
   )

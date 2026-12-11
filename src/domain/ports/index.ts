@@ -5,6 +5,7 @@ import type {
   Barbero,
   Cita,
   ConfigPago,
+  EstadoManual,
   NuevaCita,
   RegistroBarberia,
   RegistroCliente,
@@ -34,10 +35,23 @@ export interface CitaRepository {
 }
 
 export interface AgendaRepository {
-  listarPorFecha(fecha: string): Promise<Cita[]>
+  /** Citas vigentes entre dos fechas, ambas incluidas. */
+  listarEntre(desde: string, hasta: string): Promise<Cita[]>
   listarPorValidar(): Promise<Cita[]>
   confirmarPago(codigo: string): Promise<void>
   rechazarPago(codigo: string): Promise<void>
+  /** Cita tomada por teléfono o en el local: nace confirmada y sin adelanto. */
+  crearManual(cita: NuevaCita): Promise<Cita>
+  cambiarEstado(codigo: string, estado: EstadoManual): Promise<void>
+}
+
+/** Configuración de la barbería del personal con sesión. Un id vacío significa "nuevo". */
+export interface GestionRepository {
+  guardarServicio(servicio: Servicio): Promise<void>
+  eliminarServicio(id: string): Promise<void>
+  guardarBarbero(barbero: Barbero): Promise<void>
+  eliminarBarbero(id: string): Promise<void>
+  guardarConfigPago(config: ConfigPago): Promise<void>
 }
 
 export interface AuthRepository {

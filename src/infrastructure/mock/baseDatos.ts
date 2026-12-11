@@ -1,13 +1,19 @@
 // "Tablas" de la demo, guardadas en el navegador. No es un almacenamiento seguro.
-import type { Barberia, Barbero, Cita, ConfigPago } from '@/domain/models'
-import { estadoVigente } from '@/domain/rules/pago'
+import type { Barberia, Barbero, Cita, ConfigPago, Servicio } from '@/domain/models'
+import { seCruzan } from '@/domain/rules/horario'
+import { estadoVigente, ocupaHorario } from '@/domain/rules/pago'
+import { aIso } from '@/shared/lib/format'
 import { jsonStorage } from '../storage/jsonStorage'
-import { BARBEROS, CONFIG_PAGO } from './data'
+import { BARBEROS, CONFIG_PAGO, SERVICIOS } from './data'
+import { crearEjemplos } from './ejemplos'
 
 export interface BarberiaRegistrada extends Barberia {
   barberos: Barbero[]
   pago: ConfigPago
+  servicios?: Servicio[] // si falta, se usan los de ejemplo
 }
+
+type Cambios = Partial<Pick<BarberiaRegistrada, 'barberos' | 'pago' | 'servicios'>>
 
 export interface Usuario {
   usuario: string // celular en el caso de clientes
@@ -38,8 +44,42 @@ const DEMO_ADMIN: Usuario = {
   barberiaSlug: DEMO.slug,
 }
 
+/** Una vez al día regenera las citas de ejemplo, para que la demo siempre tenga historial reciente. */
+function renovarEjemplos() {
+  const hoy = aIso(new Date())
+  if (jsonStorage.leer('demo.ejemplos', '') === hoy) return
+  const reales = jsonStorage.leer<CitaGuardada[]>('demo.citas', []).filter((c) => !c.codigo.startsWith('DEMO'))
+  const libres = crearEjemplos(DEMO).filter(
+    (e) =>
+      !reales.some(
+        (r) =>
+          r.barberia.slug === DEMO.slug &&
+          r.fecha === e.fecha &&
+          r.barbero.id === e.barbero.id &&
+          ocupaHorario(estadoVigente(r)) &&
+          seCruzan(
+            { inicio: r.hora, duracionMin: r.servicio.duracionMin },
+            { inicio: e.hora, duracionMin: e.servicio.duracionMin },
+          ),
+      ),
+  )
+  jsonStorage.escribir('demo.citas', [...reales, ...libres])
+  jsonStorage.escribir('demo.ejemplos', hoy)
+}
+
 export const baseDatos = {
-  barberias: () => [DEMO, ...jsonStorage.leer<BarberiaRegistrada[]>('demo.barberias', [])],
+  barberias: () => {
+    const cambios = jsonStorage.leer<Record<string, Cambios>>('demo.cambios', {})
+    return [DEMO, ...jsonStorage.leer<BarberiaRegistrada[]>('demo.barberias', [])].map((b) => ({
+      ...b,
+      ...cambios[b.slug],
+      servicios: cambios[b.slug]?.servicios ?? b.servicios ?? SERVICIOS,
+    }))
+  },
+  cambiarBarberia(slug: string, nuevos: Cambios) {
+    const cambios = jsonStorage.leer<Record<string, Cambios>>('demo.cambios', {})
+    jsonStorage.escribir('demo.cambios', { ...cambios, [slug]: { ...cambios[slug], ...nuevos } })
+  },
   agregarBarberia(b: BarberiaRegistrada) {
     jsonStorage.escribir('demo.barberias', [...this.barberias().slice(1), b])
   },
@@ -47,7 +87,9 @@ export const baseDatos = {
   agregarUsuario(u: Usuario) {
     jsonStorage.escribir('demo.usuarios', [...this.usuarios().slice(1), u])
   },
-  citas: (): CitaGuardada[] =>
-    jsonStorage.leer<CitaGuardada[]>('demo.citas', []).map((c) => ({ ...c, estado: estadoVigente(c) })),
+  citas(): CitaGuardada[] {
+    renovarEjemplos()
+    return jsonStorage.leer<CitaGuardada[]>('demo.citas', []).map((c) => ({ ...c, estado: estadoVigente(c) }))
+  },
   guardarCitas: (citas: CitaGuardada[]) => jsonStorage.escribir('demo.citas', citas),
 }

@@ -14,7 +14,7 @@ export function RegistroBarberiaPage() {
   const [errores, setErrores] = useState<Errores>({})
   const { error, enviando, enviar } = useEnvio()
 
-  if (esPersonal(sesion)) return <Navigate to="/agenda" replace />
+  if (esPersonal(sesion)) return <Navigate to="/panel" replace />
 
   const campo = (clave: keyof typeof VACIO) => ({
     value: datos[clave],
@@ -41,8 +41,8 @@ export function RegistroBarberiaPage() {
       <TextField label="Nombre de la barbería" maxLength={60} {...campo('nombreBarberia')} />
       <TextField label="Nombre del dueño (titular del Yape)" autoComplete="name" {...campo('nombreDueno')} />
       <TextField label="Celular con Yape y WhatsApp" type="tel" placeholder="999 999 999" {...campo('celular')} />
-      <TextField label="Barberos (separados por comas)" placeholder="Luis, Marco" {...campo('barberos')} />
-      <TextField label="Usuario para ingresar" autoComplete="username" {...campo('usuario')} />
+      <TextField label="Barberos" placeholder="Luis, Marco" ayuda="Separa los nombres con comas. Luego podrás cambiarlos." {...campo('barberos')} />
+      <TextField label="Usuario para ingresar" autoCapitalize="none" autoComplete="username" {...campo('usuario')} />
       <TextField label="Contraseña" type="password" autoComplete="new-password" {...campo('clave')} />
     </FormularioCuenta>
   )

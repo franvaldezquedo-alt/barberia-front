@@ -1,54 +1,53 @@
-import { Scissors } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
+import { CalendarCheck, CalendarPlus, UserRound } from 'lucide-react'
+import { NavLink } from 'react-router-dom'
 import { esPersonal, useAuth } from '@/features/auth/AuthContext'
 import { cn } from '@/shared/lib/cn'
-
-const ENLACES = [
-  { to: '/', label: 'Reservar' },
-  { to: '/mis-citas', label: 'Mis citas' },
-]
+import { Logo } from './Logo'
+import { NavInferior, type EnlaceNav } from './NavInferior'
 
 export function Header() {
   const { sesion, cerrar } = useAuth()
-  const enlaces = [
-    ...ENLACES,
-    esPersonal(sesion)
-      ? { to: '/agenda', label: 'Agenda' }
-      : !sesion && { to: '/ingresar', label: 'Ingresar' },
-  ].filter((e) => !!e)
+  const enlaces: EnlaceNav[] = esPersonal(sesion)
+    ? [{ to: '/panel', label: 'Volver al panel', icono: CalendarCheck }]
+    : [
+        { to: '/', label: 'Reservar', icono: CalendarPlus },
+        { to: '/mis-citas', label: 'Mis citas', icono: CalendarCheck },
+        ...(!sesion ? [{ to: '/ingresar', label: 'Ingresar', icono: UserRound }] : []),
+      ]
 
   return (
-    <header className="border-b border-musgo/60">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-full border border-laton text-laton">
-            <Scissors className="size-5" aria-hidden />
-          </span>
-          <span className="font-display text-xl">La Silla</span>
-        </Link>
-        <nav className="flex gap-1">
-          {enlaces.map((e) => (
-            <NavLink
-              key={e.to}
-              to={e.to}
-              end
-              className={({ isActive }) =>
-                cn(
-                  'rounded-full px-4 py-2 text-sm font-semibold transition',
-                  isActive ? 'bg-musgo text-hueso' : 'text-niebla hover:text-hueso',
-                )
-              }
-            >
-              {e.label}
-            </NavLink>
-          ))}
-          {sesion && (
-            <button type="button" onClick={cerrar} className="cursor-pointer rounded-full px-4 py-2 text-sm font-semibold text-niebla hover:text-hueso">
-              Salir
-            </button>
-          )}
-        </nav>
-      </div>
-    </header>
+    <>
+      <header className="border-b border-borde bg-tarjeta">
+        <div className="poste h-1.5" aria-hidden />
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-3">
+          <Logo to="/" />
+          <div className="flex items-center gap-1">
+            <nav aria-label="Menú principal" className="hidden gap-1 md:flex">
+              {enlaces.map((e) => (
+                <NavLink
+                  key={e.to}
+                  to={e.to}
+                  end
+                  className={({ isActive }) =>
+                    cn(
+                      'flex min-h-11 items-center rounded-xl px-4 text-sm font-bold transition-colors',
+                      isActive ? 'bg-marca-suave text-marca-oscura' : 'text-suave hover:text-tinta',
+                    )
+                  }
+                >
+                  {e.label}
+                </NavLink>
+              ))}
+            </nav>
+            {sesion && (
+              <button type="button" onClick={cerrar} className="min-h-11 cursor-pointer rounded-xl px-4 text-sm font-bold text-suave hover:text-tinta">
+                Salir
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+      <NavInferior enlaces={enlaces} />
+    </>
   )
 }

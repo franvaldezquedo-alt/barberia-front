@@ -5,12 +5,11 @@ import { TextField } from '@/shared/ui/TextField'
 
 interface Props {
   inicial?: DatosCliente
-  puedeEnviar: boolean
   enviando: boolean
   onSubmit: (datos: DatosCliente) => void
 }
 
-export function DatosClienteForm({ inicial, puedeEnviar, enviando, onSubmit }: Props) {
+export function DatosClienteForm({ inicial, enviando, onSubmit }: Props) {
   const [datos, setDatos] = useState<DatosCliente>(inicial ?? { cliente: '', celular: '' })
   const [errores, setErrores] = useState<ErroresCliente>({})
 
@@ -22,7 +21,7 @@ export function DatosClienteForm({ inicial, puedeEnviar, enviando, onSubmit }: P
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="space-y-3">
+    <form onSubmit={enviar} noValidate className="space-y-4">
       <TextField
         label="Tu nombre"
         autoComplete="name"
@@ -33,6 +32,7 @@ export function DatosClienteForm({ inicial, puedeEnviar, enviando, onSubmit }: P
       />
       <TextField
         label="Celular"
+        ayuda="Te escribiremos por WhatsApp si hace falta."
         type="tel"
         autoComplete="tel-national"
         placeholder="999 999 999"
@@ -41,10 +41,9 @@ export function DatosClienteForm({ inicial, puedeEnviar, enviando, onSubmit }: P
         error={errores.celular}
         onChange={(e) => setDatos({ ...datos, celular: e.target.value })}
       />
-      <Button type="submit" className="w-full" disabled={!puedeEnviar || enviando}>
-        {enviando ? 'Reservando…' : 'Continuar al pago'}
+      <Button type="submit" className="w-full" disabled={enviando}>
+        {enviando ? 'Reservando…' : 'Confirmar y pagar adelanto'}
       </Button>
-      {!puedeEnviar && <p className="text-center text-xs text-niebla">Elige un servicio y una hora para continuar.</p>}
     </form>
   )
 }

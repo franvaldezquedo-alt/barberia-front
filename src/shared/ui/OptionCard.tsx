@@ -10,10 +10,8 @@ export function OptionCard({ selected, className, ...props }: Props) {
       type="button"
       aria-pressed={selected}
       className={cn(
-        'cursor-pointer rounded-2xl border p-4 text-left transition',
-        selected
-          ? 'border-laton bg-laton/15 ring-1 ring-laton'
-          : 'border-musgo bg-pino hover:border-laton/60',
+        'cursor-pointer rounded-2xl border text-left transition-colors',
+        selected ? 'border-marca bg-marca-suave ring-1 ring-marca' : 'border-borde bg-tarjeta hover:border-marca',
         className,
       )}
       {...props}

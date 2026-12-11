@@ -15,7 +15,7 @@ React + TypeScript + Vite + Tailwind CSS 4. Requiere Node.js 22.12 o superior.
       app/             rutas e inyección de dependencias (container.ts)
       domain/          modelos, contratos (ports) y reglas puras
       infrastructure/  mock, http y almacenamiento local
-      features/        reserva, mis-citas, agenda
+      features/        reserva, mis-citas, agenda, panel (barbería)
       shared/          componentes UI, hooks y utilidades
       layout/          cabecera y pie
 
@@ -42,8 +42,13 @@ Las respuestas se esperan como `{ "data": ..., "message": "..." }` (ver `infrast
 | GET | /citas/{codigo} | Cita, o 404 |
 | POST | /citas/{codigo}/anulacion, /pago-reportado | 204 |
 | GET | /clientes/yo/citas (con token; sin él devolver lista vacía) | Cita[] |
-| GET | /agenda?fecha, /agenda/por-validar (rol personal) | Cita[] |
+| GET | /agenda?desde&hasta, /agenda/por-validar (rol personal) | Cita[] |
 | POST | /agenda/citas/{codigo}/confirmacion-pago, /rechazo-pago | 204 |
+| POST | /agenda/citas (cuerpo: NuevaCita; nace CONFIRMADA, adelanto 0) | Cita |
+| PUT | /agenda/citas/{codigo}/estado (cuerpo: `{ estado }`: CONFIRMADA, ATENDIDA, NO_ASISTIO o ANULADA) | 204 |
+| POST, PUT, DELETE | /gestion/servicios, /gestion/servicios/{id} (rol ADMIN) | 204 |
+| POST, PUT, DELETE | /gestion/barberos, /gestion/barberos/{id} (rol ADMIN) | 204 |
+| PUT | /gestion/config-pago (rol ADMIN) | 204 |
 
 La barbería del personal sale del token, nunca de un parámetro.
 
@@ -62,8 +67,8 @@ Marca las vencidas como EXPIRADA antes de crear una cita nueva, para que la rest
 
 ## Acceso del personal
 
-`/agenda` requiere sesión de personal. Demo: `admin` / `demo1234`. En mock, las cuentas viven en el navegador y no son seguras.
-El front solo oculta la pantalla: la API debe exigir rol en todos los endpoints `/agenda/**`.
+El panel (`/panel`, `/agenda`, `/pagos`, `/clientes`, `/mi-barberia`) requiere sesión de personal. Demo: `admin` / `demo1234`. En mock, las cuentas viven en el navegador y no son seguras.
+El front solo oculta la pantalla: la API debe exigir rol en todos los endpoints `/agenda/**` y `/gestion/**`.
 
 ## Pendiente
 

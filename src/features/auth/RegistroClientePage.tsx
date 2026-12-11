@@ -31,7 +31,7 @@ export function RegistroClientePage() {
         setErrores(nuevos)
         if (!Object.keys(nuevos).length) enviar(() => registrarCliente(datos))
       }}
-      pie={<p>¿Ya tienes cuenta? <Link to="/ingresar" className="font-bold text-laton-claro underline">Ingresa</Link></p>}
+      pie={<p>¿Ya tienes cuenta? <Link to="/ingresar" className="enlace">Ingresa</Link></p>}
     >
       <TextField label="Tu nombre" autoComplete="name" {...campo('nombre')} />
       <TextField label="Celular" type="tel" autoComplete="tel-national" placeholder="999 999 999" {...campo('celular')} />

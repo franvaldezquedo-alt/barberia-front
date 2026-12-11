@@ -1,3 +1,4 @@
+import { ChevronRight, Users } from 'lucide-react'
 import type { Barbero } from '@/domain/models'
 import { OptionCard } from '@/shared/ui/OptionCard'
 
@@ -8,24 +9,19 @@ interface Props {
 }
 
 export function SelectorBarbero({ barberos, value, onChange }: Props) {
-  const opciones = [
-    { id: null, nombre: 'Cualquiera', especialidad: 'El primero libre' },
-    ...barberos,
-  ]
+  const opciones = [{ id: null, nombre: 'Cualquiera', especialidad: 'Verás más horas disponibles' }, ...barberos]
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div className="grid gap-3">
       {opciones.map((b) => (
-        <OptionCard
-          key={b.id ?? 'todos'}
-          selected={b.id === value}
-          onClick={() => onChange(b.id)}
-          className="flex flex-col items-center text-center"
-        >
-          <span aria-hidden className="mb-2 grid size-14 place-items-center rounded-full bg-musgo font-display text-2xl text-laton-claro">
-            {b.id ? b.nombre[0] : '✦'}
+        <OptionCard key={b.id ?? 'todos'} selected={b.id === value} onClick={() => onChange(b.id)} className="flex items-center gap-4 p-4">
+          <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-marca-suave text-lg font-extrabold text-marca">
+            {b.id ? b.nombre[0] : <Users className="size-6" />}
           </span>
-          <span className="font-bold">{b.nombre}</span>
-          <span className="text-xs text-niebla">{b.especialidad}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg font-bold">{b.nombre}</span>
+            <span className="block text-sm text-suave">{b.especialidad}</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-suave" aria-hidden />
         </OptionCard>
       ))}
     </div>

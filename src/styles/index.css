@@ -1,23 +1,61 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-display: 'Marcellus', Georgia, serif;
   --font-sans: 'Manrope Variable', system-ui, sans-serif;
-  --color-noche: #0f1a17;
-  --color-pino: #17251f;
-  --color-musgo: #2c4036;
-  --color-hueso: #efeee6;
-  --color-niebla: #a9b8ae;
-  --color-laton: #d3a457;
-  --color-laton-claro: #e8c585;
-  --color-cuero: #e58a76;
+  --color-fondo: #f4f7f5;
+  --color-tarjeta: #ffffff;
+  --color-borde: #dfe6e2;
+  --color-tinta: #14211c;
+  --color-suave: #566860;
+  --color-marca: #17694b;
+  --color-marca-oscura: #0f4f38;
+  --color-marca-suave: #e3f2ea;
+  --color-ambar: #85560a;
+  --color-ambar-suave: #fdf0d3;
+  --color-peligro: #b3372b;
+  --color-peligro-suave: #fcebe8;
 }
 
 body {
-  @apply min-h-screen bg-noche font-sans text-hueso antialiased;
-  color-scheme: dark;
+  @apply min-h-screen bg-fondo font-sans text-tinta antialiased;
+  color-scheme: light;
 }
 
 :focus-visible {
-  @apply outline-2 outline-offset-2 outline-laton-claro;
+  @apply outline-2 outline-offset-2 outline-marca;
+}
+
+/* Poste de barbero: la firma visual de la marca. */
+@utility poste {
+  background: repeating-linear-gradient(-45deg, #b5463c 0 12px, #fff 12px 24px, #35648c 24px 36px, #fff 36px 48px);
+}
+
+@utility tarjeta {
+  @apply rounded-2xl border border-borde bg-tarjeta;
+}
+
+@utility enlace {
+  @apply font-bold text-marca underline underline-offset-2;
+}
+
+/* Sin fondo gris al tocar ni zoom por doble toque en los controles. */
+a, button, input, select {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  .hoja[open] {
+    animation: subir 0.2s ease-out;
+  }
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(40%);
+  }
 }

@@ -3,6 +3,7 @@ import type {
   Barbero,
   Cita,
   ConfigPago,
+  EstadoManual,
   NuevaCita,
   RegistroBarberia,
   RegistroCliente,
@@ -16,6 +17,7 @@ import type {
   CatalogoRepository,
   CitaRepository,
   DisponibilidadRepository,
+  GestionRepository,
 } from '@/domain/ports'
 import { ApiError, type HttpClient } from './HttpClient'
 
@@ -80,8 +82,8 @@ export class HttpCitaRepository implements CitaRepository {
 
 export class HttpAgendaRepository implements AgendaRepository {
   constructor(private readonly http: HttpClient) {}
-  listarPorFecha(fecha: string) {
-    return this.http.get<Cita[]>(`/agenda?fecha=${fecha}`)
+  listarEntre(desde: string, hasta: string) {
+    return this.http.get<Cita[]>(`/agenda?desde=${desde}&hasta=${hasta}`)
   }
   listarPorValidar() {
     return this.http.get<Cita[]>('/agenda/por-validar')
@@ -91,6 +93,36 @@ export class HttpAgendaRepository implements AgendaRepository {
   }
   rechazarPago(codigo: string) {
     return this.http.post<void>(`/agenda/citas/${encodeURIComponent(codigo)}/rechazo-pago`)
+  }
+  crearManual(cita: NuevaCita) {
+    return this.http.post<Cita>('/agenda/citas', cita)
+  }
+  cambiarEstado(codigo: string, estado: EstadoManual) {
+    return this.http.put<void>(`/agenda/citas/${encodeURIComponent(codigo)}/estado`, { estado })
+  }
+}
+
+export class HttpGestionRepository implements GestionRepository {
+  constructor(private readonly http: HttpClient) {}
+  guardarServicio(servicio: Servicio) {
+    return this.guardar('servicios', servicio)
+  }
+  eliminarServicio(id: string) {
+    return this.http.delete<void>(`/gestion/servicios/${encodeURIComponent(id)}`)
+  }
+  guardarBarbero(barbero: Barbero) {
+    return this.guardar('barberos', barbero)
+  }
+  eliminarBarbero(id: string) {
+    return this.http.delete<void>(`/gestion/barberos/${encodeURIComponent(id)}`)
+  }
+  guardarConfigPago(config: ConfigPago) {
+    return this.http.put<void>('/gestion/config-pago', config)
+  }
+  private guardar(recurso: string, { id, ...datos }: Servicio | Barbero) {
+    return id
+      ? this.http.put<void>(`/gestion/${recurso}/${encodeURIComponent(id)}`, datos)
+      : this.http.post<void>(`/gestion/${recurso}`, datos)
   }
 }
 

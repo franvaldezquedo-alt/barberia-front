@@ -1,5 +1,6 @@
 import type { Cita } from '@/domain/models'
 import { fechaLarga, moneda } from '@/shared/lib/format'
+import { enlaceChat } from '@/shared/lib/whatsapp'
 
 export function enlaceWhatsapp(numero: string, cita: Cita, operacion: string) {
   const texto = [
@@ -11,5 +12,5 @@ export function enlaceWhatsapp(numero: string, cita: Cita, operacion: string) {
   ]
     .filter(Boolean)
     .join('\n')
-  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
+  return enlaceChat(numero, texto)
 }

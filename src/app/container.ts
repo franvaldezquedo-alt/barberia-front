@@ -6,6 +6,7 @@ import type {
   CatalogoRepository,
   CitaRepository,
   DisponibilidadRepository,
+  GestionRepository,
   MisCodigosStore,
   SesionStore,
 } from '@/domain/ports'
@@ -16,6 +17,7 @@ import {
   HttpCatalogoRepository,
   HttpCitaRepository,
   HttpDisponibilidadRepository,
+  HttpGestionRepository,
 } from '@/infrastructure/http/repositories'
 import { MockAuthRepository } from '@/infrastructure/mock/MockAuthRepository'
 import { MockBarberia } from '@/infrastructure/mock/MockBarberia'
@@ -27,6 +29,7 @@ export interface Services {
   disponibilidad: DisponibilidadRepository
   citas: CitaRepository
   agenda: AgendaRepository
+  gestion: GestionRepository
   misCodigos: MisCodigosStore
   auth: AuthRepository
   sesion: SesionStore
@@ -50,6 +53,7 @@ export function createServices(): Services {
       disponibilidad: new HttpDisponibilidadRepository(http),
       citas: new HttpCitaRepository(http),
       agenda: new HttpAgendaRepository(http),
+      gestion: new HttpGestionRepository(http),
       misCodigos,
       auth: new HttpAuthRepository(http),
       sesion,
@@ -57,5 +61,5 @@ export function createServices(): Services {
   }
 
   const mock = new MockBarberia(sesion)
-  return { catalogo: mock, disponibilidad: mock, citas: mock, agenda: mock, misCodigos, auth: new MockAuthRepository(), sesion }
+  return { catalogo: mock, disponibilidad: mock, citas: mock, agenda: mock, gestion: mock, misCodigos, auth: new MockAuthRepository(), sesion }
 }

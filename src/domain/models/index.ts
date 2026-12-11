@@ -66,8 +66,13 @@ export type EstadoCita =
   | 'PENDIENTE_PAGO' // separada, esperando el Yape
   | 'EN_REVISION' // el cliente avisó que pagó
   | 'CONFIRMADA' // la barbería verificó el pago
+  | 'ATENDIDA' // el cliente vino
+  | 'NO_ASISTIO' // el cliente faltó; el adelanto no se devuelve
   | 'ANULADA'
   | 'EXPIRADA'
+
+/** Estados que el personal puede asignar a mano desde la agenda. */
+export type EstadoManual = 'CONFIRMADA' | 'ATENDIDA' | 'NO_ASISTIO' | 'ANULADA'
 
 export interface ConfigPago {
   yapeNumero: string

@@ -3,12 +3,16 @@ import { Link, useParams } from 'react-router-dom'
 import { useServices } from '@/app/ServicesContext'
 import { fechaLarga } from '@/shared/lib/format'
 import { useAsync } from '@/shared/hooks/useAsync'
+import { Button, claseBoton } from '@/shared/ui/Button'
+import { EstadoCitaBadge } from '@/shared/ui/EstadoCitaBadge'
 import { Cargando, ErrorCarga, Vacio } from '@/shared/ui/Estados'
 import { InstruccionesPago } from './InstruccionesPago'
 
 const MENSAJES = {
   EN_REVISION: ['Estamos revisando tu pago', 'Te confirmaremos por WhatsApp. Tu horario sigue separado.'],
   CONFIRMADA: ['¡Cita confirmada!', 'Te esperamos.'],
+  ATENDIDA: ['¡Gracias por venir!', 'Esperamos verte pronto.'],
+  NO_ASISTIO: ['No llegaste a tu cita', 'Puedes reservar otra cuando quieras.'],
   EXPIRADA: ['La reserva venció', 'No recibimos el aviso de pago a tiempo. Si ya yapeaste, escríbenos.'],
   ANULADA: ['Cita anulada', 'Si ya habías pagado, escríbenos por WhatsApp.'],
 }
@@ -43,15 +47,18 @@ export function PagoPage() {
           }}
         />
       ) : (
-        <div className="rounded-3xl border border-laton/50 bg-pino p-8 text-center">
-          <h1 className="font-display text-3xl">{MENSAJES[cita.estado][0]}</h1>
-          <p className="mt-3 text-niebla">{MENSAJES[cita.estado][1]}</p>
-          <p className="mt-4 text-sm first-letter:uppercase">
-            {fechaLarga(cita.fecha)}, {cita.hora} · código <strong className="text-laton-claro">{cita.codigo}</strong>
-          </p>
-          <div className="mt-6 flex justify-center gap-4 text-sm font-bold">
-            <button type="button" onClick={reload} className="cursor-pointer underline">Actualizar estado</button>
-            <Link to="/mis-citas" className="underline">Mis citas</Link>
+        <div className="tarjeta p-8 text-center">
+          <EstadoCitaBadge estado={cita.estado} />
+          <h1 className="mt-4 text-2xl font-extrabold tracking-tight">{MENSAJES[cita.estado][0]}</h1>
+          <p className="mt-2 text-suave">{MENSAJES[cita.estado][1]}</p>
+          <div className="my-6 rounded-xl bg-fondo p-4">
+            <p className="font-bold first-letter:uppercase">{fechaLarga(cita.fecha)}, {cita.hora}</p>
+            <p className="mt-1 text-sm text-suave">{cita.servicio.nombre} con {cita.barbero.nombre}</p>
+            <p className="mt-1 text-sm text-suave">Código <strong className="text-tinta">{cita.codigo}</strong></p>
+          </div>
+          <div className="grid gap-2">
+            <Link to="/mis-citas" className={claseBoton()}>Ver mis citas</Link>
+            {cita.estado === 'EN_REVISION' && <Button variant="ghost" onClick={reload}>Actualizar estado</Button>}
           </div>
         </div>
       )}

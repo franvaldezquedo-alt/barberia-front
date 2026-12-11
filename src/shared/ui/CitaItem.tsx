@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import type { Cita, EstadoCita } from '@/domain/models'
+import type { Cita } from '@/domain/models'
 import { cn } from '@/shared/lib/cn'
+import { EstadoCitaBadge } from './EstadoCitaBadge'
 
 interface Props {
   cita: Cita
@@ -9,26 +10,17 @@ interface Props {
   accion?: ReactNode
 }
 
-const ESTADOS: Record<EstadoCita, [string, string]> = {
-  PENDIENTE_PAGO: ['Falta pagar', 'text-laton-claro'],
-  EN_REVISION: ['Pago por validar', 'text-laton-claro'],
-  CONFIRMADA: ['Confirmada', 'text-emerald-300'],
-  ANULADA: ['Anulada', 'text-cuero'],
-  EXPIRADA: ['Vencida', 'text-cuero'],
-}
-
 export function CitaItem({ cita, titulo, detalle, accion }: Props) {
-  const [etiqueta, color] = ESTADOS[cita.estado]
   const inactiva = cita.estado === 'ANULADA' || cita.estado === 'EXPIRADA'
   return (
-    <li className={cn('flex flex-wrap items-center gap-4 rounded-2xl border border-musgo bg-pino p-4', inactiva && 'opacity-60')}>
-      <time className="w-16 font-display text-2xl text-laton-claro">{cita.hora}</time>
-      <div className="min-w-0 flex-1">
-        <p className="font-bold">{titulo}</p>
-        <p className="text-sm text-niebla first-letter:uppercase">{detalle}</p>
+    <li className={cn('tarjeta p-4', inactiva && 'opacity-70')}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:flex-nowrap">
+        <time className="w-14 shrink-0 text-xl font-extrabold tabular-nums">{cita.hora}</time>
+        <p className="order-last w-full font-bold sm:order-none sm:w-auto sm:flex-1 wrap-break-word">{titulo}</p>
+        <span className="ml-auto"><EstadoCitaBadge estado={cita.estado} /></span>
       </div>
-      <span className={cn('text-sm font-semibold', color)}>{etiqueta}</span>
-      {!inactiva && accion && <div className="flex w-full flex-wrap justify-end gap-2">{accion}</div>}
+      <p className="mt-1 text-sm text-suave wrap-break-word first-letter:uppercase sm:ml-18">{detalle}</p>
+      {!inactiva && accion && <div className="mt-4 grid auto-cols-fr grid-flow-col gap-2 sm:flex sm:justify-end">{accion}</div>}
     </li>
   )
 }

@@ -31,6 +31,14 @@ export class HttpClient {
     })
   }
 
+  put<T>(path: string, body: unknown) {
+    return this.request<T>(path, { method: 'PUT', body: JSON.stringify(body) })
+  }
+
+  delete<T>(path: string) {
+    return this.request<T>(path, { method: 'DELETE' })
+  }
+
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const token = this.getToken()
     const res = await fetch(`${this.baseUrl}${path}`, {
