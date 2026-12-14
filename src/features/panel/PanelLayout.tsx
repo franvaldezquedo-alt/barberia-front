@@ -2,7 +2,8 @@ import { CalendarDays, House, LogOut, Store, Users, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Outlet, useOutletContext } from 'react-router-dom'
 import { useServices } from '@/app/ServicesContext'
-import type { Cita } from '@/domain/models'
+import type { Cita, MiBarberia } from '@/domain/models'
+import { esDueno } from '@/domain/rules/roles'
 import { useAuth } from '@/features/auth/AuthContext'
 import { Logo } from '@/layout/Logo'
 import { Aviso, type EnlaceNav } from '@/layout/NavInferior'
@@ -16,9 +17,17 @@ interface Mensaje {
   deshacer?: () => Promise<void>
 }
 
+interface Carga<T> {
+  data: T | null
+  loading: boolean
+  error: string | null
+  reload: () => void
+}
+
 /** Lo que comparten el menú y las pantallas del panel. */
 export interface PanelContexto {
-  pagos: { data: Cita[] | null; loading: boolean; error: string | null; reload: () => void }
+  barberia: Carga<MiBarberia>
+  pagos: Carga<Cita[]>
   /** Muestra un mensaje breve al pie, con opción de deshacer. */
   avisar: (mensaje: Mensaje) => void
 }
@@ -26,11 +35,12 @@ export interface PanelContexto {
 export const usePanel = () => useOutletContext<PanelContexto>()
 
 export function PanelLayout() {
-  const { agenda } = useServices()
+  const { agenda, gestion } = useServices()
   const { sesion, cerrar } = useAuth()
   const cargar = useCallback(() => agenda.listarPorValidar(), [agenda])
   const pagos = useAsync(cargar)
   useAlVolver(pagos.reload)
+  const barberia = useAsync(useCallback(() => gestion.obtenerBarberia(), [gestion]))
   const porRevisar = pagos.data?.filter((c) => c.estado === 'EN_REVISION').length
 
   const [mensaje, setMensaje] = useState<Mensaje | null>(null)
@@ -54,7 +64,7 @@ export function PanelLayout() {
     { to: '/agenda', label: 'Agenda', icono: CalendarDays },
     { to: '/pagos', label: 'Pagos', icono: Wallet, aviso: porRevisar },
     { to: '/clientes', label: 'Clientes', icono: Users },
-    ...(sesion?.rol === 'ADMIN' ? [{ to: '/mi-barberia', label: 'Mi local', icono: Store }] : []),
+    ...(esDueno(sesion) ? [{ to: '/mi-barberia', label: 'Mi local', icono: Store }] : []),
   ]
 
   return (
@@ -86,7 +96,7 @@ export function PanelLayout() {
           </button>
         </aside>
         <main className="min-w-0 flex-1 px-4 py-5 sm:px-8 sm:py-8">
-          <Outlet context={{ pagos, avisar: setMensaje } satisfies PanelContexto} />
+          <Outlet context={{ barberia, pagos, avisar: setMensaje } satisfies PanelContexto} />
         </main>
       </div>
 
@@ -101,7 +111,7 @@ export function PanelLayout() {
         )}
       </div>
 
-      <PanelNav porRevisar={porRevisar} />
+      <PanelNav porRevisar={porRevisar} slug={barberia.data?.slug} />
     </div>
   )
 }

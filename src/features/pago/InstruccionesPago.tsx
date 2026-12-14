@@ -1,7 +1,7 @@
 import { Clock, MessageCircle } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import type { Cita, ConfigPago } from '@/domain/models'
-import { useEnvio } from '@/features/auth/useEnvio'
+import { useEnvio } from '@/shared/hooks/useEnvio'
 import { fechaLarga, moneda } from '@/shared/lib/format'
 import { Button, claseBoton } from '@/shared/ui/Button'
 import { MensajeError } from '@/shared/ui/Estados'

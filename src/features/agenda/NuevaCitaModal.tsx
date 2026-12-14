@@ -1,8 +1,7 @@
 import { useCallback, useState, type FormEvent } from 'react'
 import { useServices } from '@/app/ServicesContext'
 import { validarCliente, type ErroresCliente } from '@/domain/rules/validacion'
-import { useAuth } from '@/features/auth/AuthContext'
-import { useEnvio } from '@/features/auth/useEnvio'
+import { useEnvio } from '@/shared/hooks/useEnvio'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { aIso, moneda } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/Button'
@@ -18,8 +17,7 @@ interface Props {
 
 /** Para apuntar a quien llama o llega al local: queda confirmada, sin adelanto. */
 export function NuevaCitaModal({ fechaInicial, onCerrar, onCreada }: Props) {
-  const slug = useAuth().sesion?.barberiaSlug ?? ''
-  const { agenda, catalogo, disponibilidad } = useServices()
+  const { agenda, gestion } = useServices()
   const [servicioId, setServicioId] = useState('')
   const [barberoId, setBarberoId] = useState('')
   const [fecha, setFecha] = useState(fechaInicial)
@@ -30,14 +28,14 @@ export function NuevaCitaModal({ fechaInicial, onCerrar, onCreada }: Props) {
   const { error, enviando, enviar } = useEnvio()
 
   const cargar = useCallback(
-    () => Promise.all([catalogo.listarServicios(slug), catalogo.listarBarberos(slug)]),
-    [catalogo, slug],
+    () => Promise.all([gestion.listarServicios(), gestion.listarBarberos()]),
+    [gestion],
   )
   const datos = useAsync(cargar)
 
   const cargarTurnos = useCallback(
-    () => (servicioId ? disponibilidad.listarTurnos(slug, fecha, servicioId, barberoId || null) : Promise.resolve([])),
-    [disponibilidad, slug, fecha, servicioId, barberoId],
+    () => (servicioId ? agenda.listarTurnos(fecha, servicioId, barberoId || null) : Promise.resolve([])),
+    [agenda, fecha, servicioId, barberoId],
   )
   const turnos = useAsync(cargarTurnos)
   const horas = turnos.data?.map((t) => t.hora) ?? []
@@ -51,7 +49,7 @@ export function NuevaCitaModal({ fechaInicial, onCerrar, onCreada }: Props) {
     if (Object.keys(nuevos).length) return
     enviar(async () => {
       await agenda.crearManual({
-        barberiaSlug: slug, servicioId, barberoId: barberoId || null, fecha, hora: horaValida, cliente, celular,
+        servicioId, barberoId: barberoId || null, fecha, hora: horaValida, cliente, celular,
       })
       onCreada(fecha)
     })

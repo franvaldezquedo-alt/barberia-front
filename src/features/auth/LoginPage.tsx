@@ -1,23 +1,20 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { env } from '@/config/env'
 import { TextField } from '@/shared/ui/TextField'
-import { inicioDe, rutaSegura, useAuth } from './AuthContext'
+import { useAuth } from './AuthContext'
 import { FormularioCuenta } from './FormularioCuenta'
-import { useEnvio } from './useEnvio'
+import { destinoTrasIngresar, rutaSegura } from './navegacion'
+import { useEnvio } from '@/shared/hooks/useEnvio'
 
 export function LoginPage() {
   const { sesion, iniciar } = useAuth()
   const [params] = useSearchParams()
-  const [usuario, setUsuario] = useState('')
+  const [correo, setCorreo] = useState('')
   const [clave, setClave] = useState('')
   const { error, enviando, enviar } = useEnvio()
   const volver = rutaSegura(params.get('volver'))
 
-  if (sesion) {
-    const destino = sesion.rol === 'CLIENTE' ? (volver ?? '/mis-citas') : inicioDe(sesion)
-    return <Navigate to={destino} replace />
-  }
+  if (sesion) return <Navigate to={destinoTrasIngresar(sesion, volver)} replace />
 
   return (
     <FormularioCuenta
@@ -25,7 +22,7 @@ export function LoginPage() {
       accion="Ingresar"
       error={error}
       enviando={enviando}
-      onSubmit={() => enviar(() => iniciar(usuario, clave))}
+      onSubmit={() => enviar(() => iniciar(correo, clave))}
       pie={
         <>
           <p>
@@ -37,11 +34,10 @@ export function LoginPage() {
           <p>
             ¿Solo quieres reservar? <Link to="/" className="enlace">Hazlo sin cuenta</Link>
           </p>
-          {env.dataSource === 'mock' && <p className="text-xs">Barbería de demo: barberia / barberia1234</p>}
         </>
       }
     >
-      <TextField label="Celular o usuario" autoCapitalize="none" autoComplete="username" value={usuario} onChange={(e) => setUsuario(e.target.value)} />
+      <TextField label="Correo electrónico" type="email" autoCapitalize="none" autoComplete="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />
       <TextField label="Contraseña" type="password" autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} />
     </FormularioCuenta>
   )

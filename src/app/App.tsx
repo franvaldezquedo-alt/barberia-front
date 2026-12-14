@@ -1,10 +1,9 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { esAdminPlataforma, esDueno, esPersonal, esPublico } from '@/domain/rules/roles'
 import { AuthProvider } from '@/features/auth/AuthContext'
 import { LoginPage } from '@/features/auth/LoginPage'
-import { RutaPersonal } from '@/features/auth/RutaPersonal'
 import { RegistroClientePage } from '@/features/auth/RegistroClientePage'
-import { RutaCliente } from '@/features/auth/RutaCliente'
-import { RutaSuperAdmin } from '@/features/auth/RutaSuperAdmin'
+import { RutaPorRol } from '@/features/auth/RutaPorRol'
 import { AdminBarberiasPage } from '@/features/admin/AdminBarberiasPage'
 import { NuevaBarberiaPage } from '@/features/admin/NuevaBarberiaPage'
 import { DirectorioPage } from '@/features/directorio/DirectorioPage'
@@ -25,13 +24,13 @@ export function App() {
       <HashRouter>
         <Routes>
           <Route element={<Layout />}>
-            <Route element={<RutaCliente />}>
+            <Route element={<RutaPorRol permite={esPublico} />}>
               <Route index element={<DirectorioPage />} />
               <Route path="b/:slug" element={<ReservaPage />} />
               <Route path="mis-citas" element={<MisCitasPage />} />
             </Route>
             <Route path="crear-cuenta" element={<RegistroClientePage />} />
-            <Route element={<RutaSuperAdmin />}>
+            <Route element={<RutaPorRol permite={esAdminPlataforma} />}>
               <Route path="admin" element={<AdminBarberiasPage />} />
               <Route path="admin/nueva-barberia" element={<NuevaBarberiaPage />} />
             </Route>
@@ -39,13 +38,15 @@ export function App() {
             <Route path="ingresar" element={<LoginPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
-          <Route element={<RutaPersonal />}>
+          <Route element={<RutaPorRol permite={esPersonal} />}>
             <Route element={<PanelLayout />}>
               <Route path="panel" element={<InicioPage />} />
               <Route path="agenda" element={<AgendaPage />} />
               <Route path="pagos" element={<PagosPage />} />
               <Route path="clientes" element={<ClientesPage />} />
-              <Route path="mi-barberia" element={<MiBarberiaPage />} />
+              <Route element={<RutaPorRol permite={esDueno} />}>
+                <Route path="mi-barberia" element={<MiBarberiaPage />} />
+              </Route>
             </Route>
           </Route>
         </Routes>

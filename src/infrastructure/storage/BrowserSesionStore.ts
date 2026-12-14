@@ -3,34 +3,47 @@ import type { SesionStore } from '@/domain/ports'
 
 const CLAVE = 'barberia.sesion'
 
-/** La sesión dura lo que dure la pestaña. */
+/** La sesión dura lo que dure la pestaña. Si el navegador bloquea sessionStorage, queda solo en memoria. */
 export class BrowserSesionStore implements SesionStore {
-  private memoria: Sesion | null = null
+  private actual = leer()
+  private readonly oyentes = new Set<() => void>()
 
-  obtener(): Sesion | null {
-    try {
-      const valor = sessionStorage.getItem(CLAVE)
-      return valor ? (JSON.parse(valor) as Sesion) : null
-    } catch {
-      return this.memoria
-    }
+  obtener() {
+    return this.actual
   }
 
   guardar(sesion: Sesion) {
-    this.memoria = sesion
-    try {
-      sessionStorage.setItem(CLAVE, JSON.stringify(sesion))
-    } catch {
-      // queda solo en memoria
-    }
+    this.cambiar(sesion)
   }
 
   borrar() {
-    this.memoria = null
-    try {
-      sessionStorage.removeItem(CLAVE)
-    } catch {
-      // nada que borrar
+    this.cambiar(null)
+  }
+
+  suscribir(alCambiar: () => void) {
+    this.oyentes.add(alCambiar)
+    return () => {
+      this.oyentes.delete(alCambiar)
     }
+  }
+
+  private cambiar(sesion: Sesion | null) {
+    this.actual = sesion
+    try {
+      if (sesion) sessionStorage.setItem(CLAVE, JSON.stringify(sesion))
+      else sessionStorage.removeItem(CLAVE)
+    } catch {
+      // queda solo en memoria
+    }
+    this.oyentes.forEach((avisar) => avisar())
+  }
+}
+
+function leer(): Sesion | null {
+  try {
+    const valor = sessionStorage.getItem(CLAVE)
+    return valor ? (JSON.parse(valor) as Sesion) : null
+  } catch {
+    return null
   }
 }

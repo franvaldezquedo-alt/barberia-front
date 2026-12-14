@@ -1,6 +1,7 @@
 import { CalendarDays, ChevronRight, House, LogOut, Menu, MessageCircle, Plus, Store, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { esDueno } from '@/domain/rules/roles'
 import { useAuth } from '@/features/auth/AuthContext'
 import { Aviso } from '@/layout/NavInferior'
 import { cn } from '@/shared/lib/cn'
@@ -12,7 +13,7 @@ const color = (activo: boolean) => (activo ? 'text-marca' : 'text-suave')
 const FILA = 'flex min-h-14 w-full cursor-pointer items-center gap-4 text-left font-bold'
 
 /** Menú del panel en celular: lo de todos los días a un toque, el resto en "Más". */
-export function PanelNav({ porRevisar }: { porRevisar?: number }) {
+export function PanelNav({ porRevisar, slug }: { porRevisar?: number; slug?: string | null }) {
   const { sesion, cerrar } = useAuth()
   const { pathname } = useLocation()
   const [abierto, setAbierto] = useState(false)
@@ -47,15 +48,17 @@ export function PanelNav({ porRevisar }: { porRevisar?: number }) {
         <Modal titulo="Más opciones" cerrarFuera onCerrar={ocultar}>
           <ul className="divide-y divide-borde">
             <li><OpcionLink to="/clientes" icono={Users} onClick={ocultar}>Clientes</OpcionLink></li>
-            {sesion?.rol === 'ADMIN' && (
+            {esDueno(sesion) && (
               <li><OpcionLink to="/mi-barberia" icono={Store} onClick={ocultar}>Mi local: servicios, barberos y cobros</OpcionLink></li>
             )}
-            <li>
-              <a href={enlaceCompartir(`Reserva tu cita aquí: ${enlaceReservas(sesion?.barberiaSlug)}`)} target="_blank" rel="noreferrer" onClick={ocultar} className={FILA}>
-                <MessageCircle className="size-6 text-marca" aria-hidden />
-                Enviar mi enlace de reservas
-              </a>
-            </li>
+            {slug && (
+              <li>
+                <a href={enlaceCompartir(`Reserva tu cita aquí: ${enlaceReservas(slug)}`)} target="_blank" rel="noreferrer" onClick={ocultar} className={FILA}>
+                  <MessageCircle className="size-6 text-marca" aria-hidden />
+                  Enviar mi enlace de reservas
+                </a>
+              </li>
+            )}
             <li>
               <button type="button" onClick={cerrar} className={cn(FILA, 'text-peligro')}>
                 <LogOut className="size-6" aria-hidden />

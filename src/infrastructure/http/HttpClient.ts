@@ -1,59 +1,51 @@
-/** Formato de respuesta esperado de la API. Si tu ApiResponse<T> difiere, cámbialo solo aquí. */
-interface ApiResponse<T> {
-  data: T
-  message?: string
+import { ApiError } from './ApiError'
+import { mensajeDeError, type MensajesPorEstado } from './mensajes'
+
+interface Opciones {
+  baseUrl: string
+  obtenerToken: () => string | null
+  /** Se llama cuando el servidor rechaza un token que enviamos. */
+  alVencerSesion: () => void
 }
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message)
-  }
-}
-
+/** Único punto de salida a la red: agrega el token y unifica los errores. */
 export class HttpClient {
-  constructor(
-    private readonly baseUrl: string,
-    private readonly getToken: () => string | null = () => null,
-    private readonly onSesionVencida: () => void = () => {},
-  ) {}
+  constructor(private readonly opciones: Opciones) {}
 
-  get<T>(path: string) {
-    return this.request<T>(path)
+  get<T>(ruta: string) {
+    return this.pedir<T>('GET', ruta)
   }
 
-  post<T>(path: string, body?: unknown) {
-    return this.request<T>(path, {
-      method: 'POST',
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
+  post<T>(ruta: string, cuerpo?: unknown, mensajes?: MensajesPorEstado) {
+    return this.pedir<T>('POST', ruta, cuerpo, mensajes)
   }
 
-  put<T>(path: string, body: unknown) {
-    return this.request<T>(path, { method: 'PUT', body: JSON.stringify(body) })
+  put<T>(ruta: string, cuerpo: unknown) {
+    return this.pedir<T>('PUT', ruta, cuerpo)
   }
 
-  delete<T>(path: string) {
-    return this.request<T>(path, { method: 'DELETE' })
+  delete<T>(ruta: string) {
+    return this.pedir<T>('DELETE', ruta)
   }
 
-  private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const token = this.getToken()
-    const res = await fetch(`${this.baseUrl}${path}`, {
-      ...init,
+  private async pedir<T>(method: string, ruta: string, cuerpo?: unknown, mensajes?: MensajesPorEstado): Promise<T> {
+    const { baseUrl, obtenerToken, alVencerSesion } = this.opciones
+    const token = obtenerToken()
+    const res = await fetch(`${baseUrl}${ruta}`, {
+      method,
       headers: {
-        'Content-Type': 'application/json',
+        ...(cuerpo !== undefined && { 'Content-Type': 'application/json' }),
         ...(token && { Authorization: `Bearer ${token}` }),
       },
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    }).catch(() => {
+      throw new ApiError(0, 'No pudimos conectar con el servidor. Intenta otra vez.')
     })
-    if (res.status === 401 && token) this.onSesionVencida()
-    if (res.status === 204) return undefined as T
-    const json = (await res.json().catch(() => null)) as ApiResponse<T> | null
-    if (!res.ok || !json) {
-      throw new ApiError(json?.message ?? 'No pudimos conectar. Intenta otra vez.', res.status)
-    }
-    return json.data
+
+    if (res.status === 401 && token) alVencerSesion()
+    if (!res.ok) throw new ApiError(res.status, await mensajeDeError(res, mensajes))
+
+    const texto = await res.text()
+    return (texto ? JSON.parse(texto) : undefined) as T
   }
 }

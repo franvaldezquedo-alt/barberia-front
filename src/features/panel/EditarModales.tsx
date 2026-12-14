@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import type { Barbero, Servicio } from '@/domain/models'
 import { validarServicio, type Errores } from '@/domain/rules/validacion'
-import { useEnvio } from '@/features/auth/useEnvio'
+import { useEnvio } from '@/shared/hooks/useEnvio'
 import { BotonConfirmar } from '@/shared/ui/BotonConfirmar'
 import { Button } from '@/shared/ui/Button'
 import { MensajeError } from '@/shared/ui/Estados'

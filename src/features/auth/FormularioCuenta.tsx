@@ -1,5 +1,4 @@
 import type { FormEvent, ReactNode } from 'react'
-import { env } from '@/config/env'
 import { Button } from '@/shared/ui/Button'
 import { MensajeError } from '@/shared/ui/Estados'
 
@@ -32,9 +31,6 @@ export function FormularioCuenta({ titulo, accion, error, enviando, onSubmit, ch
         </Button>
       </form>
       {pie && <div className="mt-5 space-y-2 text-center text-sm text-suave">{pie}</div>}
-      {env.dataSource === 'mock' && (
-        <p className="mt-4 text-center text-xs text-suave">Demo: los datos quedan en este navegador. No uses una contraseña real.</p>
-      )}
     </div>
   )
 }

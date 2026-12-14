@@ -2,7 +2,7 @@ import { CalendarDays, Scissors, UserRound } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useServices } from '@/app/ServicesContext'
-import { HORARIO } from '@/domain/rules/horario'
+import { DIA_CERRADO } from '@/domain/rules/horario'
 import { calcularAdelanto } from '@/domain/rules/pago'
 import type { DatosCliente } from '@/domain/rules/validacion'
 import { useAuth } from '@/features/auth/AuthContext'
@@ -29,7 +29,7 @@ export function ReservaPage() {
 function Reserva({ slug }: { slug: string }) {
   const { sesion } = useAuth()
   const { catalogo, disponibilidad } = useServices()
-  const dias = useMemo(() => proximosDias(14, HORARIO.diaCerrado), [])
+  const dias = useMemo(() => proximosDias(14, DIA_CERRADO), [])
   const [sel, dispatch] = useReservaForm(dias[0])
   const { error, enviando, crear } = useCrearCita()
   const navigate = useNavigate()

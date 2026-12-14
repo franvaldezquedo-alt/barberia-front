@@ -1,3 +1,5 @@
+import type { RegistroBarberia, RegistroCliente } from '@/domain/models'
+
 export interface DatosCliente {
   cliente: string
   celular: string
@@ -22,6 +24,8 @@ export const aSlug = (nombre: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
+
+const CORREO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 export type Errores = Partial<Record<string, string>>
 
@@ -51,32 +55,35 @@ export function validarConfigPago(d: {
   return errores
 }
 
-export function validarRegistroCliente(d: { nombre: string; celular: string; clave: string }): Errores {
+/** Correo y contraseña, con los mismos límites que el backend. */
+function validarAcceso(correo: string, clave: string, campoClave: string): Errores {
+  const errores: Errores = {}
+  if (!CORREO.test(correo.trim())) errores.correo = 'Escribe un correo válido.'
+  if (clave.length < 8) errores[campoClave] = 'Usa al menos 8 caracteres.'
+  else if (clave.length > 72) errores[campoClave] = 'Máximo 72 caracteres.'
+  return errores
+}
+
+export function validarRegistroCliente(d: RegistroCliente): Errores {
   const { cliente, celular } = validarCliente({ cliente: d.nombre, celular: d.celular })
   const errores: Errores = {}
   if (cliente) errores.nombre = cliente
   if (celular) errores.celular = celular
-  if (d.clave.length < 8) errores.clave = 'Usa al menos 8 caracteres.'
+  Object.assign(errores, validarAcceso(d.correo, d.clave, 'clave'))
   return errores
 }
 
-export function validarRegistroBarberia(d: {
-  nombreBarberia: string
-  nombreDueno: string
-  celular: string
-  usuario: string
-  clave: string
-  barberos: string[]
-}): Errores {
-  const errores = validarRegistroCliente({ nombre: d.nombreDueno, celular: d.celular, clave: d.clave })
-  if (errores.nombre) {
-    errores.nombreDueno = errores.nombre
-    delete errores.nombre
-  }
-  if (!aSlug(d.nombreBarberia)) errores.nombreBarberia = 'Escribe el nombre de tu barbería.'
-  if (!/^[a-z0-9._-]{4,30}$/i.test(d.usuario))
-    errores.usuario = 'De 4 a 30 letras o números, sin espacios.'
-  else if (/^9\d{8}$/.test(d.usuario)) errores.usuario = 'No uses un número de celular como usuario.'
-  if (!d.barberos.length) errores.barberos = 'Agrega al menos un barbero.'
-  return errores
+/** Alta de barbería por ADMIN_PLATAFORMA. Mismas reglas que CreateBarberiaRequest del backend. */
+export function validarRegistroBarberia(d: RegistroBarberia): Errores {
+  const errores: Errores = {}
+
+  if (!aSlug(d.nombreBarberia)) errores.nombreBarberia = 'Escribe el nombre de la barbería.'
+  else if (d.nombreBarberia.trim().length > 100) errores.nombreBarberia = 'Máximo 100 caracteres.'
+
+  const { cliente, celular } = validarCliente({ cliente: d.nombreDueno, celular: d.celular })
+  if (cliente) errores.nombreDueno = 'Escribe el nombre del dueño.'
+  else if (d.nombreDueno.trim().length > 100) errores.nombreDueno = 'Máximo 100 caracteres.'
+  if (celular) errores.celular = celular
+
+  return { ...errores, ...validarAcceso(d.correo, d.claveTemporal, 'claveTemporal') }
 }

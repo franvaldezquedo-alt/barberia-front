@@ -1,13 +1,15 @@
 import { CalendarCheck, CalendarPlus, CirclePlus, Store, UserRound } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { esPersonal, esSuperAdmin, inicioDe, useAuth } from '@/features/auth/AuthContext'
+import { esAdminPlataforma, esPersonal } from '@/domain/rules/roles'
+import { useAuth } from '@/features/auth/AuthContext'
+import { inicioDe } from '@/features/auth/navegacion'
 import { cn } from '@/shared/lib/cn'
 import { Logo } from './Logo'
 import { NavInferior, type EnlaceNav } from './NavInferior'
 
 export function Header() {
   const { sesion, cerrar } = useAuth()
-  const enlaces: EnlaceNav[] = esSuperAdmin(sesion)
+  const enlaces: EnlaceNav[] = esAdminPlataforma(sesion)
     ? [
         { to: '/admin', label: 'Barberías', icono: Store },
         { to: '/admin/nueva-barberia', label: 'Añadir barbería', icono: CirclePlus },

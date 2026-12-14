@@ -1,11 +1,13 @@
 import { CalendarCheck, History, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import type { RegistroCliente } from '@/domain/models'
 import { validarRegistroCliente, type Errores } from '@/domain/rules/validacion'
 import { TextField } from '@/shared/ui/TextField'
-import { inicioDe, rutaSegura, useAuth } from './AuthContext'
+import { useAuth } from './AuthContext'
 import { FormularioCuenta } from './FormularioCuenta'
-import { useEnvio } from './useEnvio'
+import { destinoTrasIngresar, rutaSegura } from './navegacion'
+import { useEnvio } from '@/shared/hooks/useEnvio'
 
 const VENTAJAS = [
   { icono: History, texto: 'Tu historial de citas, desde cualquier celular.' },
@@ -17,12 +19,17 @@ const VENTAJAS = [
 export function RegistroClientePage() {
   const { sesion, registrarCliente } = useAuth()
   const [params] = useSearchParams()
-  const [datos, setDatos] = useState({ nombre: params.get('nombre') ?? '', celular: params.get('celular') ?? '', clave: '' })
+  const [datos, setDatos] = useState<RegistroCliente>({
+    nombre: params.get('nombre') ?? '',
+    celular: params.get('celular') ?? '',
+    correo: '',
+    clave: '',
+  })
   const [errores, setErrores] = useState<Errores>({})
   const { error, enviando, enviar } = useEnvio()
   const volver = rutaSegura(params.get('volver'))
 
-  if (sesion) return <Navigate to={sesion.rol === 'CLIENTE' ? (volver ?? '/mis-citas') : inicioDe(sesion)} replace />
+  if (sesion) return <Navigate to={destinoTrasIngresar(sesion, volver)} replace />
 
   const campo = (clave: keyof typeof datos) => ({
     value: datos[clave],
@@ -72,9 +79,10 @@ export function RegistroClientePage() {
         type="tel"
         autoComplete="tel-national"
         placeholder="999 999 999"
-        ayuda="Usa el mismo con el que reservas. Será tu usuario."
+        ayuda="Usa el mismo con el que reservas."
         {...campo('celular')}
       />
+      <TextField label="Correo electrónico" type="email" autoCapitalize="none" autoComplete="email" ayuda="Con este correo iniciarás sesión." {...campo('correo')} />
       <TextField label="Contraseña" type="password" autoComplete="new-password" ayuda="Al menos 8 caracteres." {...campo('clave')} />
     </FormularioCuenta>
   )

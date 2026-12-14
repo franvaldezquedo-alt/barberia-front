@@ -12,69 +12,45 @@ import type {
   SesionStore,
 } from '@/domain/ports'
 import { HttpClient } from '@/infrastructure/http/HttpClient'
-import {
-  HttpAgendaRepository,
-  HttpAuthRepository,
-  HttpCatalogoRepository,
-  HttpCitaRepository,
-  HttpDisponibilidadRepository,
-  HttpGestionRepository,
-  HttpPlataformaRepository,
-} from '@/infrastructure/http/repositories'
-import { MockAuthRepository } from '@/infrastructure/mock/MockAuthRepository'
-import { MockBarberia } from '@/infrastructure/mock/MockBarberia'
-import { MockPlataformaRepository } from '@/infrastructure/mock/MockPlataformaRepository'
+import { HttpAgendaRepository } from '@/infrastructure/http/repositories/HttpAgendaRepository'
+import { HttpAuthRepository } from '@/infrastructure/http/repositories/HttpAuthRepository'
+import { HttpCatalogoRepository } from '@/infrastructure/http/repositories/HttpCatalogoRepository'
+import { HttpCitaRepository } from '@/infrastructure/http/repositories/HttpCitaRepository'
+import { HttpDisponibilidadRepository } from '@/infrastructure/http/repositories/HttpDisponibilidadRepository'
+import { HttpGestionRepository } from '@/infrastructure/http/repositories/HttpGestionRepository'
+import { HttpPlataformaRepository } from '@/infrastructure/http/repositories/HttpPlataformaRepository'
 import { BrowserSesionStore } from '@/infrastructure/storage/BrowserSesionStore'
 import { LocalMisCodigosStore } from '@/infrastructure/storage/LocalMisCodigosStore'
 
 export interface Services {
+  auth: AuthRepository
+  plataforma: PlataformaRepository
   catalogo: CatalogoRepository
   disponibilidad: DisponibilidadRepository
   citas: CitaRepository
   agenda: AgendaRepository
   gestion: GestionRepository
-  misCodigos: MisCodigosStore
-  auth: AuthRepository
-  plataforma: PlataformaRepository
   sesion: SesionStore
+  misCodigos: MisCodigosStore
 }
 
 export function createServices(): Services {
-  const misCodigos = new LocalMisCodigosStore()
   const sesion = new BrowserSesionStore()
+  const http = new HttpClient({
+    baseUrl: env.apiUrl,
+    obtenerToken: () => sesion.obtener()?.token ?? null,
+    alVencerSesion: () => sesion.borrar(),
+  })
 
-  if (env.dataSource === 'http') {
-    const http = new HttpClient(
-      env.apiUrl,
-      () => sesion.obtener()?.token ?? null,
-      () => {
-        sesion.borrar()
-        window.location.reload()
-      },
-    )
-    return {
-      catalogo: new HttpCatalogoRepository(http),
-      disponibilidad: new HttpDisponibilidadRepository(http),
-      citas: new HttpCitaRepository(http),
-      agenda: new HttpAgendaRepository(http),
-      gestion: new HttpGestionRepository(http),
-      misCodigos,
-      auth: new HttpAuthRepository(http),
-      plataforma: new HttpPlataformaRepository(http),
-      sesion,
-    }
-  }
-
-  const mock = new MockBarberia(sesion)
   return {
-    catalogo: mock,
-    disponibilidad: mock,
-    citas: mock,
-    agenda: mock,
-    gestion: mock,
-    misCodigos,
-    auth: new MockAuthRepository(),
-    plataforma: new MockPlataformaRepository(sesion),
+    auth: new HttpAuthRepository(http),
+    plataforma: new HttpPlataformaRepository(http),
+    catalogo: new HttpCatalogoRepository(http),
+    disponibilidad: new HttpDisponibilidadRepository(http),
+    citas: new HttpCitaRepository(http),
+    agenda: new HttpAgendaRepository(http),
+    gestion: new HttpGestionRepository(http),
     sesion,
+    misCodigos: new LocalMisCodigosStore(),
   }
 }

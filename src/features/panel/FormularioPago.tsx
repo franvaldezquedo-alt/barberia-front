@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { ConfigPago } from '@/domain/models'
 import { soloDigitos, validarConfigPago, type Errores } from '@/domain/rules/validacion'
-import { useEnvio } from '@/features/auth/useEnvio'
+import { useEnvio } from '@/shared/hooks/useEnvio'
 import { Button } from '@/shared/ui/Button'
 import { MensajeError } from '@/shared/ui/Estados'
 import { TextField } from '@/shared/ui/TextField'

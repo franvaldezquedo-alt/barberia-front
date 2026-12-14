@@ -1,4 +1,4 @@
 export const env = {
-  dataSource: import.meta.env.VITE_DATA_SOURCE ?? 'mock',
-  apiUrl: import.meta.env.VITE_API_URL ?? '/api',
+  /** Raíz de la API, sin barra final. */
+  apiUrl: (import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api').replace(/\/$/, ''),
 }

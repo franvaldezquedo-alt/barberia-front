@@ -6,23 +6,53 @@ export interface Barberia {
 export interface RegistroCliente {
   nombre: string
   celular: string
+  correo: string
   clave: string
 }
 
 /** Barbería vista por el administrador de la plataforma. */
-export interface BarberiaAdmin extends Barberia {
+export interface BarberiaAdmin {
+  id: number
+  nombre: string
+  slug: string | null // null hasta que el dueño la configura
+  estado: EstadoBarberia
   dueno: string
   celular: string
-  usuario: string // con el que ingresa el dueño
+  correo: string // con el que ingresa el dueño
 }
 
+export type EstadoBarberia = 'PENDIENTE' | 'ACTIVA' | 'SUSPENDIDA'
+
+/** La barbería del personal con sesión. */
+export interface MiBarberia {
+  nombre: string
+  slug: string | null // null hasta que el dueño la configura
+}
+
+/** Datos que envía el ADMIN_PLATAFORMA al dar de alta una barbería. */
 export interface RegistroBarberia {
   nombreBarberia: string
   nombreDueno: string
-  celular: string // WhatsApp y Yape
-  usuario: string
-  clave: string
-  barberos: string[]
+  celular: string
+  correo: string
+  claveTemporal: string
+}
+
+/** Respuesta del backend al crear la barbería. */
+export interface BarberiaCreada {
+  barberia: {
+    id: number
+    nombre: string
+    slug: string | null
+    whatsapp: string
+    estado: EstadoBarberia
+  }
+  admin: {
+    id: number
+    username: string
+    correo: string
+    nombre: string
+  }
 }
 
 export interface Servicio {
@@ -53,6 +83,9 @@ export interface NuevaCita {
   cliente: string
   celular: string
 }
+
+/** Cita que apunta el personal. La barbería sale del token. */
+export type CitaManual = Omit<NuevaCita, 'barberiaSlug'>
 
 export interface Cita {
   codigo: string
@@ -90,15 +123,15 @@ export interface ConfigPago {
 }
 
 /**
- * SUPERADMIN: administra la plataforma y es el único que da de alta barberías.
- * ADMIN: dueño de una barbería. BARBERO: personal. CLIENTE: cuenta opcional para ver su historial.
+ * ADMIN_PLATAFORMA: administra la plataforma y es el único que da de alta barberías.
+ * ADMIN_BARBERIA: dueño de una barbería. BARBERO: personal. CLIENTE: cuenta opcional para ver su historial.
  */
-export type Rol = 'SUPERADMIN' | 'ADMIN' | 'BARBERO' | 'CLIENTE'
+export type Rol = 'ADMIN_PLATAFORMA' | 'ADMIN_BARBERIA' | 'BARBERO' | 'CLIENTE'
 
 export interface Sesion {
   nombre: string
   rol: Rol
   token: string
-  barberiaSlug?: string // personal
+  barberiaId?: number // personal
   celular?: string // cliente
 }

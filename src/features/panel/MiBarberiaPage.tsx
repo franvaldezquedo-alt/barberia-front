@@ -1,9 +1,7 @@
 import { ChevronRight, Plus } from 'lucide-react'
 import { useCallback, useState, type ReactNode } from 'react'
-import { Navigate } from 'react-router-dom'
 import { useServices } from '@/app/ServicesContext'
 import type { Barbero, Servicio } from '@/domain/models'
-import { useAuth } from '@/features/auth/AuthContext'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { cn } from '@/shared/lib/cn'
 import { moneda } from '@/shared/lib/format'
@@ -19,19 +17,16 @@ const SERVICIO_NUEVO: Servicio = { id: '', nombre: '', descripcion: '', precio: 
 const BARBERO_NUEVO: Barbero = { id: '', nombre: '', especialidad: '' }
 
 export function MiBarberiaPage() {
-  const { sesion } = useAuth()
-  const slug = sesion?.barberiaSlug ?? ''
-  const { catalogo, gestion } = useServices()
+  const { gestion } = useServices()
   const [pestana, setPestana] = useState<(typeof PESTANAS)[number]>('Servicios')
   const [servicio, setServicio] = useState<Servicio | null>(null)
   const [barbero, setBarbero] = useState<Barbero | null>(null)
   const cargar = useCallback(
-    () => Promise.all([catalogo.listarServicios(slug), catalogo.listarBarberos(slug), catalogo.obtenerConfigPago(slug)]),
-    [catalogo, slug],
+    () => Promise.all([gestion.listarServicios(), gestion.listarBarberos(), gestion.obtenerConfigPago()]),
+    [gestion],
   )
   const { data, loading, error, reload } = useAsync(cargar)
 
-  if (sesion?.rol !== 'ADMIN') return <Navigate to="/panel" replace />
   if (loading) return <Cargando />
   if (!data) return <ErrorCarga mensaje={error ?? 'Error'} onRetry={reload} />
   const [servicios, barberos, pago] = data

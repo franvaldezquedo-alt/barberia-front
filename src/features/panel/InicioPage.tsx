@@ -19,12 +19,11 @@ import { usePanel } from './PanelLayout'
 export function InicioPage() {
   const { agenda } = useServices()
   const { sesion } = useAuth()
-  const { pagos } = usePanel()
+  const { barberia, pagos } = usePanel()
   const hoy = aIso(new Date())
   const cargar = useCallback(() => agenda.listarEntre(sumarDias(hoy, -29), hoy), [agenda, hoy])
   const { data, loading, error, reload } = useAsync(cargar)
   useAlVolver(reload)
-  const enlace = enlaceReservas(sesion?.barberiaSlug)
 
   if (loading) return <Cargando />
   if (!data) return <ErrorCarga mensaje={error ?? 'Error'} onRetry={reload} />
@@ -107,15 +106,29 @@ export function InicioPage() {
             )}
           </Tarjeta>
           <Tarjeta titulo="Tu enlace para reservas">
-            <p className="mb-4 text-sm break-all text-suave select-all">{enlace}</p>
-            <div className="grid grid-cols-2 gap-2">
-              <BotonCopiar texto={enlace} etiqueta="Copiar" />
-              <a href={enlaceCompartir(`Reserva tu cita aquí: ${enlace}`)} target="_blank" rel="noreferrer" className={claseBoton({ variant: 'whatsapp', size: 'sm' })}>
-                <MessageCircle className="size-4" aria-hidden /> Compartir
-              </a>
-            </div>
+            {barberia.data?.slug ? (
+              <EnlaceReservas enlace={enlaceReservas(barberia.data.slug)} />
+            ) : (
+              <p className="text-sm text-suave">
+                {barberia.error ?? (barberia.loading ? 'Cargando…' : 'Aparecerá cuando tu barbería esté configurada.')}
+              </p>
+            )}
           </Tarjeta>
         </div>
+      </div>
+    </>
+  )
+}
+
+function EnlaceReservas({ enlace }: { enlace: string }) {
+  return (
+    <>
+      <p className="mb-4 text-sm break-all text-suave select-all">{enlace}</p>
+      <div className="grid grid-cols-2 gap-2">
+        <BotonCopiar texto={enlace} etiqueta="Copiar" />
+        <a href={enlaceCompartir(`Reserva tu cita aquí: ${enlace}`)} target="_blank" rel="noreferrer" className={claseBoton({ variant: 'whatsapp', size: 'sm' })}>
+          <MessageCircle className="size-4" aria-hidden /> Compartir
+        </a>
       </div>
     </>
   )
